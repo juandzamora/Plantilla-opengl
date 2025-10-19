@@ -1,6 +1,12 @@
+#include "imgui\imgui.h"
+#include "imgui\imgui_impl_glfw.h"
+#include "imgui\imgui_impl_opengl3.h"
+
 #include<iostream>
 #include<glad/glad.h>
 #include<GLFW/glfw3.h>
+
+
 
 void framebuffer_size_callback(GLFWwindow* window, int width, int height)
 {
@@ -50,6 +56,17 @@ int main()
     //Para ajustar el viewport cada vez que se modifica el tamaño de la pantalla
     glfwSetFramebufferSizeCallback(ventana, framebuffer_size_callback);
 
+    // Setup Dear ImGui context
+    IMGUI_CHECKVERSION();
+    ImGui::CreateContext();
+    ImGuiIO& io = ImGui::GetIO();
+    io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;     // Enable Keyboard Controls
+    io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;      // Enable Gamepad Controls
+
+    // Setup Platform/Renderer backends
+    ImGui_ImplGlfw_InitForOpenGL(ventana, true);          // Second param install_callback=true will install GLFW callbacks and chain to existing ones.
+    ImGui_ImplOpenGL3_Init();
+
     //Este while es donde se ejecuta la pantalla en si. La cantidad de veces que pueda repetirse en un segundo es lo que conocemos como fps.
     //Detecta si hay alguna accion que requiera terminar la aplicación
     while(!glfwWindowShouldClose(ventana))
@@ -64,8 +81,15 @@ int main()
         //Se limpian todos los bits de la pantalla
         glClear(GL_COLOR_BUFFER_BIT);
 
+        ImGui_ImplOpenGL3_NewFrame();
+        ImGui_ImplGlfw_NewFrame();
+        ImGui::NewFrame();
+        ImGui::ShowDemoWindow();
 
 
+
+        ImGui::Render();
+        ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
         /*Verifica eventos e intercambia el buffer*/
         //Cambia el buffer anterior por el buffer nuevo. El buffer es donde se registran los cambios a cada pixel de pantalla
         //Es mas como "actualiza la pantalla".
@@ -75,6 +99,10 @@ int main()
         //Verifica si hubo algun evento fue activado(mouse, teclado, etc)(se pueden declarar por metodos de callback)
         glfwPollEvents();    
     }
+
+    ImGui_ImplOpenGL3_Shutdown();
+    ImGui_ImplGlfw_Shutdown();
+    ImGui::DestroyContext();
 
     //Limpia todos los recursos de opengl, luego de eso, muere
 	glfwTerminate();
